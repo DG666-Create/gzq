@@ -1,6 +1,6 @@
 # 软件发布页
 
-本仓库只做一件事：发布本地补丁构建的软件包。除下列这个包外，没有别的源码、配置或脚本。
+本仓库只做一件事：发布本地补丁构建的软件包。除下列这些包外，没有别的源码、配置或脚本。
 
 ## 免责声明
 
@@ -27,8 +27,34 @@
 
 ---
 
+## 2. TreeSize Professional 9.9.1 · 永久专业版
+
+内存态补丁构建，仅改目标进程内存映像中的判定点；磁盘上 `TreeSize.core.exe`、`LicenseManager.exe`、`TreeSizeContextMenu.dll` 逐字节不变（回归 R1 实测）。
+
+- 下载：[TreeSizePro-9.9.1-Release.zip](https://github.com/DG666-Create/gzq/releases/download/treesizepro-9.9.1/TreeSizePro-9.9.1-Release.zip)
+- 大小：100,663 字节
+- SHA256：`BC545EC1CAF5B41A9615E724C02DAE3FC439C26BFA98C7B33017BDD64B889F9D`
+- 使用：解压到任意目录 → `python tools/ts_patch.py probe` 只读体检 → `python tools/ts_regress.py` 跑 9 项回归 → `.\run.cmd` 一键自检
+- 环境：Windows 10/11 x64、.NET Framework 4.8、Python 3.10+
+- 风险：包内二进制未签名，可能出现「未知发布者 / 已修改」提示；内存补丁依赖启动器拉起，直接启动 `TreeSize.core.exe` 不生效
+
+---
+
 ## 更新说明
 
+### 2026-12-07 · TreeSize Professional 9.9.1 永久专业版
+
+- **改动范围**：原生层 5 个站点（S1_ret0 `0x00F3D8A0`、S2_subarg `0x00F40320`、S3_nopjcc `0x00F40243`、S4_subptr `0x00F40264`、S5_force1 `0x00F39F1A`）+ 托管层 1 个站点（M1_gettype `0x000055AC`），全部等长补丁，不改代码尺寸；启动器另按授权 ID 定位许可容器并写入永久到期日（DPAPI CurrentUser 保护）。
+- **未改动**：磁盘上的 `TreeSize.core.exe`、`LicenseManager.exe`、`TreeSizeContextMenu.dll` 逐字节不变；不含内核驱动、不安装服务、不改系统设置。
+- **功能验证**：回归 9/9 PASS、功能实测 8/8 PASS、专业版导航面板 7/7 存在且 enabled；许可状态全局 @ `RVA 0x02EEEE70` 打补丁为 1 (Valid)，未打补丁对照组为 4 (Corrupted)。
+- **已知问题**：二进制未签名，安全软件可能提示「未知发布者 / 已修改」，属预期现象；升级到新版本后站点 RVA 需重新定位。
+- **升级路径**：解压新包覆盖旧目录 → 重跑 `ts_patch.py probe` 确认站点命中 → `ts_regress.py` 全绿后再日常使用。
+- **校验方式**：
+
+```powershell
+Get-FileHash .\TreeSizePro-9.9.1-Release.zip -Algorithm SHA256
+# 期望：BC545EC1CAF5B41A9615E724C02DAE3FC439C26BFA98C7B33017BDD64B889F9D
+```
 ### 2026-12-07 · ProcessLasso 17.0.2.20 补丁版
 
 - **改动范围**：仅本地校验分支——授权状态判定、试用到期判定两处跳转改写为恒真返回，程序其余逻辑与官方构建一致。
