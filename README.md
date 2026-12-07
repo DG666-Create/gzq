@@ -32,8 +32,8 @@
 内存态补丁构建，仅改目标进程内存映像中的判定点；磁盘上 `TreeSize.core.exe`、`LicenseManager.exe`、`TreeSizeContextMenu.dll` 逐字节不变（回归 R1 实测）。
 
 - 下载：[TreeSizePro-9.9.1-Release.zip](https://github.com/DG666-Create/gzq/releases/download/treesizepro-9.9.1/TreeSizePro-9.9.1-Release.zip)
-- 大小：100,663 字节
-- SHA256：`BC545EC1CAF5B41A9615E724C02DAE3FC439C26BFA98C7B33017BDD64B889F9D`
+- 大小：101,141 字节
+- SHA256：`A9A30ECBF20B42CC4C2109FCFF59B538E938066A4659914E65FB17BA4D3C7983`
 - 使用：解压到任意目录 → `python tools/ts_patch.py probe` 只读体检 → `python tools/ts_regress.py` 跑 9 项回归 → `.\run.cmd` 一键自检
 - 环境：Windows 10/11 x64、.NET Framework 4.8、Python 3.10+
 - 风险：包内二进制未签名，可能出现「未知发布者 / 已修改」提示；内存补丁依赖启动器拉起，直接启动 `TreeSize.core.exe` 不生效
@@ -53,7 +53,7 @@
 
 ```powershell
 Get-FileHash .\TreeSizePro-9.9.1-Release.zip -Algorithm SHA256
-# 期望：BC545EC1CAF5B41A9615E724C02DAE3FC439C26BFA98C7B33017BDD64B889F9D
+# 期望：A9A30ECBF20B42CC4C2109FCFF59B538E938066A4659914E65FB17BA4D3C7983
 ```
 ### 2026-12-07 · ProcessLasso 17.0.2.20 补丁版
 
