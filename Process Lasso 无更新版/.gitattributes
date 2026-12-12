@@ -1,0 +1,7 @@
+# 二进制必须逐字节一致：禁止任何 CRLF/LF 自动转换
+* -text
+
+*.exe binary
+*.dll binary
+*.cmd binary
+*.bat binary

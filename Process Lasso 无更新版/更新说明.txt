@@ -1,0 +1,57 @@
+Process Lasso - 无更新版 说明
+============================================================
+
+【怎么用】
+------------------------------------------------------------
+本文件夹就是完整的软件本体，不需要安装、不需要脚本。
+
+  - 双击桌面 "Process Lasso" 图标，或
+  - 直接运行  程序文件\ProcessLassoLauncher.exe
+
+启动的就是去掉联网更新检测的版本：不查新版本、不弹更新提示。
+"更新 -> 立即检查" 也不会再报新版本。
+
+
+【改了什么】
+------------------------------------------------------------
+主程序 ProcessLasso.exe
+  - 0xCC4AE: 74 -> EB     je 改 jmp，跳过定时更新检查主体
+  - 0x1CD4A0 (108 字节)   清零 versioninfo.php 版本查询地址
+  - 0x1C4830 (118 字节)   清零 attribs.txt 版本属性地址
+  - 0x1C8130              清零 activate.bitsum.com/check.php
+
+其余 15 个组件共清零 9 处更新/下载 URL，包括：
+  QuickUpgrade.exe         pl4sfx.exe 下载器 x2、attribs.txt
+  ProcessGovernor.exe / Insights.exe / InstallHelper.exe /
+  TweakScheduler.exe / plActivate.exe / testlasso.exe /
+  vistammsc.exe            attribs.txt / check.php
+
+所有 URL 均为 UTF-16LE，原地填 0，长度不变，PE 结构完好。
+手动"立即检查"走 /updatecheck 参数路径，也已随 URL 清零一起堵死。
+
+
+【为什么"立即检查"之前还能报新版本】
+------------------------------------------------------------
+定时检查和手动检查是两条独立路径。定时检查受 0xCC4AE 那处跳转
+控制，手动按钮走 pl-update.cmd 的 /updatecheck 参数直接联网。
+注册表 UpdateIsNowAvailable=0，也没有本地版本缓存，提示来自
+实时请求。这版把 check.php / versioninfo.php / attribs.txt
+三个地址全部清零，实时请求发不出去，两条路径都断。
+
+
+【目录与回滚】
+------------------------------------------------------------
+  程序文件\            40 个文件，16 个 exe 已全部改好
+  D:\PL_NoUpdate\      同样内容的完整副本
+  D:\Program Files\Process Lasso\   原安装目录（未改动）
+
+原版一直保留在原安装目录，没被动过。想切回原版就从那里启动。
+
+
+【校验】
+------------------------------------------------------------
+主 exe SHA256:
+f24210f231d4d95619cb1a7aaf7bb82cd66851c680282e54e238e6e975e8bdf2
+
+python -c "d=open(r'程序文件\ProcessLasso.exe','rb').read(); print(d[0xCC4AE:0xCC4B0].hex(), d[0x1CD4A0:0x1CD4B0].hex())"
+期望：eb74 后面全是 00
