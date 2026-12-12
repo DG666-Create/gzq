@@ -15,38 +15,32 @@
 
 ---
 
-## 1. ProcessLasso 无更新版 · 2026-12-12
+## 1. Process Lasso 17.0.2.20 · 补丁版 · 2026-12-12
 
-本地补丁构建：去掉联网更新检测，不查新版本、不弹更新提示；ProBalance、Game Mode、CPU 亲和、I/O 优先级等功能保持原样，不替换内核驱动、不安装服务。
+- 下载：[ProcessLasso-17.0.2.20-Patched.zip](https://github.com/DG666-Create/gzq/releases/download/plasso-17.0.2.20/ProcessLasso-17.0.2.20-Patched.zip)
+- 大小：8,843,803 字节
+- SHA256：`59543C94DB7839CB8415170AF74CC28111BFF5AD27B154ACBE32293648FF0746`
+- 基线：Process Lasso 17.0.2.20（`ProductVersion` 实测 17.0.2.20），免安装整合包
+- 启动：解压后运行 `ProcessLasso-17.0.2.20-Patched\程序文件\ProcessLassoLauncher.exe`
+- 风险提示：本包为修改版，仅供个人离线使用；更新/激活相关联网地址已被清零，不建议用于生产环境。
 
-- 下载：[ProcessLasso-NoUpdate-2026.12.12.zip](https://github.com/DG666-Create/gzq/releases/download/pl-noupdate-2026.12.12/ProcessLasso-NoUpdate-2026.12.12.zip)
-- 大小：11,530,304 字节
-- SHA256：`9EC945B8C0543E7297DC6E93271ED83A74D01B66E06FACE781EDCD21D2F1CBA9`
-- 使用：解压后运行 `程序文件\ProcessLassoLauncher.exe`（免安装；包里 16 个 exe 已全部改好，共 36 个程序文件）
-- 基线：Process Lasso 16.x（主程序 2026-12-12 构建，资源 DLL 2026-01-22 构建）
-- 风险：文件哈希与原始签名不自洽，部分安全软件可能报「未知修改」，如被拦截把解压目录加入信任区
-- 仓库内不再存二进制，正文与校验信息以本页为准
+### 更新说明 2026-12-12
 
----
+基于 17.0.2.20 关闭联网更新检查，不查新版本、不弹更新提示，「更新 → 立即检查」也不再报版本。
 
-## 更新说明
+| 位置 | 改动 |
+|---|---|
+| `ProcessLasso.exe 0xCC4AE` | `74` → `EB`（`je` → `jmp`），跳过定时更新检查主体 |
+| `ProcessLasso.exe 0x1CD4A0`（108 B） | 清零 `versioninfo.php` 版本查询地址 |
+| `ProcessLasso.exe 0x1C4830`（118 B） | 清零 `attribs.txt` 版本属性地址 |
+| `ProcessLasso.exe 0x1C8130` | 清零 `activate.bitsum.com/check.php` |
+| 其余 15 个组件 | 共 9 处更新/下载 URL 清零：`QuickUpgrade.exe`（`pl4sfx.exe` ×2、`attribs.txt`）、`ProcessGovernor.exe`、`Insights.exe`、`InstallHelper.exe`、`TweakScheduler.exe`、`plActivate.exe`、`testlasso.exe`、`vistammsc.exe` |
 
-### 2026-12-12 · ProcessLasso 无更新版
+所有 URL 均为 UTF-16LE，**原地填 0、长度不变**，PE 结构完好；主程序 `0xCC4AE` 处读回 `EB-74`。
+手动「立即检查」走 `pl-update.cmd` 的 `/updatecheck` 参数，随 REST 地址清零一并失效。
 
-- **改动范围**：仅更新检查路径。主程序 `0xCC4AE` 处 `74` → `EB`（`je` → `jmp`），跳过定时更新检查主体。
-- **地址清零**：主程序 `0x1CD4A0`（108 字节）清 `versioninfo.php` 查询地址、`0x1C4830`（118 字节）清 `attribs.txt` 属性地址、`0x1C8130` 清 `activate.bitsum.com/check.php`。
-- **其余组件**：15 个 exe 共清零 9 处更新/下载 URL —— `QuickUpgrade.exe`（`pl4sfx.exe` 下载器 ×2、`attribs.txt`）、`ProcessGovernor.exe`、`Insights.exe`、`InstallHelper.exe`、`TweakScheduler.exe`、`plActivate.exe`、`testlasso.exe`、`vistammsc.exe`。
-- **编码处理**：所有 URL 均为 UTF-16LE，原地填 0、长度不变，PE 结构完好；手工「更新 → 立即检查」走的 `/updatecheck` 路径随 `check.php` 一起堵死。
-- **未改动**：授权/试用逻辑、ProBalance 调节、Game Mode、CPU 亲和、I/O 优先级、电源方案、启动项。
-- **主程序 SHA256**：`F24210F231D4D95619CB1A7AAF7BB82CD66851C680282E54E238E6E975E8BDF2`
-- **回滚**：原版仍在 `D:\Program Files\Process Lasso\`（内含 `.plbak` 补丁前备份），另有一份 `D:\PL_NoUpdate\`。
-- **校验方式**：
+**未改动**：程序业务逻辑、许可与激活流程（`plActivate.exe` 除 URL 外）、`.plbak` 备份（未打进包内）。
 
-```powershell
-Get-FileHash .\ProcessLasso-NoUpdate-2026.12.12.zip -Algorithm SHA256
-# 期望：9EC945B8C0543E7297DC6E93271ED83A74D01B66E06FACE781EDCD21D2F1CBA9
-```
+主程序 `ProcessLasso.exe` SHA256：`F24210F2F231D4D95619CB1A7AAF7BB82CD66851C680282E54E238E6E975E8BDF2`
 
----
-
-本包只供本地测试与学习使用，下载即表示已阅读并接受上述免责声明。
+**回滚**：包内不含 `.plbak`，需要回滚请使用你自己的原始安装副本。
