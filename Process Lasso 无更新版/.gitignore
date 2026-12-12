@@ -1,6 +1,0 @@
-# 补丁前备份：原版二进制另存于 D:\Program Files\Process Lasso 与 D:\PL_NoUpdate
-*.plbak
-*.pre_updatecheck
-_bak_no_update/
-Thumbs.db
-desktop.ini
